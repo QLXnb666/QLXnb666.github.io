@@ -180,6 +180,8 @@
   .inline-form input{flex:1;min-width:0;border:1px solid #999;border-radius:0;padding:6px 8px;font-size:13px;font-family:inherit;outline:none;}
   .inline-form input:focus{border-color:#2b5c8f;}
   .inline-form .btn-primary{padding:5px 12px;font-size:12px;}
+  /* 管理员标识 */
+  .adm-tag{color:#c00;font-weight:700;font-size:12px;margin-left:4px;white-space:nowrap;}
   .no-comment{font-size:12px;color:#666;padding:4px 0;}
 
   /* 个人主页 */
@@ -1835,6 +1837,9 @@ try {
       <button class="btn-ghost btn-sm" id="openRename">改昵称</button>
       <button class="btn-ghost btn-sm" id="openPass">改密码</button>
     </div>
+    <div class="profile-actions" id="adminBox" hidden>
+      <button class="btn-danger btn-sm" id="adminToggle">设为管理员</button>
+    </div>
     <div class="profile-sign">
       <div class="lbl">个性签名</div>
       <div id="pfSign">这个人很懒，什么都没写～</div>
@@ -1888,6 +1893,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     pollTimer = null,
     detailIdx = -1,
     pendingDeleteId = null;
+  var adminMap = {};
   function $(id) {
     return document.getElementById(id);
   }
@@ -2092,8 +2098,36 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     $('guestActions').hidden = logged;
     $('userActions').hidden = !logged;
     if (logged) {
-      $('whoName').textContent = current.name;
+      var wn = $('whoName');
+      wn.textContent = current.name;
+      if (isAdmin(current.name)) {
+        var tg = document.createElement('span');
+        tg.className = 'adm-tag';
+        tg.textContent = '[管理员]';
+        wn.appendChild(tg);
+      }
     }
+  } // ============ 管理员 ============
+  function loadAdmins() {
+    return api('/rest/v1/users?select=nickname,is_admin').then(function (rows) {
+      adminMap = {};
+      (rows || []).forEach(function (u) {
+        if (u && u.nickname) adminMap[u.nickname] = !!u.is_admin;
+      });
+    }).catch(function () {});
+  }
+  function isAdmin(name) {
+    return !!(name && adminMap[name]);
+  }
+  function toggleAdmin(name, val) {
+    if (!current || !isAdmin(current.name)) { toast('只有管理员能操作'); return; }
+    api('/rest/v1/users?nickname=eq.' + encodeURIComponent(name), { method: 'PATCH', body: JSON.stringify({ is_admin: val }) })
+      .then(function () {
+        adminMap[name] = val;
+        toast(val ? '已设 ' + name + ' 为管理员' : '已撤销 ' + name + ' 的管理员');
+        openProfile(name);
+      })
+      .catch(function (e) { toast('操作失败：' + ((e && e.message) || '请稍后重试')); });
   }
   function requireReady() {
     if (!ready()) {
@@ -2369,7 +2403,25 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
             isMe = current && current.name === name;
             $('pfActions').hidden = !isMe;
             $('pfAvatar').textContent = String(name).charAt(0).toUpperCase();
-            $('pfName').textContent = name + (isMe ? '（我）' : '');
+            var pn = $('pfName');
+            pn.textContent = name + (isMe ? '（我）' : '');
+            if (isAdmin(name)) {
+              var ptg = document.createElement('span');
+              ptg.className = 'adm-tag';
+              ptg.textContent = '[管理员]';
+              pn.appendChild(ptg);
+            }
+            var ab = $('adminBox'),
+              abtn = $('adminToggle');
+            if (current && !isMe && isAdmin(current.name)) {
+              ab.hidden = false;
+              abtn.textContent = isAdmin(name) ? '撤销 TA 的管理员' : '设 TA 为管理员';
+              abtn.onclick = function () {
+                toggleAdmin(name, !isAdmin(name));
+              };
+            } else {
+              ab.hidden = true;
+            }
             $('pfSign').textContent = sign || '这个人很懒，什么都没写～';
             $('pfPostsTitle').textContent = isMe ? '我发的帖子' : 'TA 的帖子';
             mine = allPosts.filter(function (p) {
@@ -2993,6 +3045,12 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       var n = document.createElement('div');
       n.className = 'n';
       n.textContent = name;
+      if (isAdmin(name)) {
+        var tg = document.createElement('span');
+        tg.className = 'adm-tag';
+        tg.textContent = '[管理员]';
+        n.appendChild(tg);
+      }
       var d = document.createElement('div');
       d.className = 'd';
       d.textContent = date;
@@ -3044,7 +3102,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       });
       bar.appendChild(lb);
       bar.appendChild(cb);
-      if (current && current.name === name) {
+      if (current && (current.name === name || isAdmin(current.name))) {
         var db = document.createElement('button');
         db.className = 'mini-del';
         db.textContent = '删除';
@@ -3071,6 +3129,12 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         cd.className = 'cd';
         cd.textContent = fmtTime(c.time);
         line.appendChild(cn);
+        if (isAdmin(c.name)) {
+          var ctg = document.createElement('span');
+          ctg.className = 'adm-tag';
+          ctg.textContent = '[管理员]';
+          line.appendChild(ctg);
+        }
         line.appendChild(ct);
         line.appendChild(cd);
         cbox.appendChild(line);
@@ -3116,14 +3180,21 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     var name = row.author || '同学',
       urls = row.images || [];
     $('dtAvatar').textContent = String(name).charAt(0).toUpperCase();
-    $('dtName').textContent = name;
+    var dtn = $('dtName');
+    dtn.textContent = name;
+    if (isAdmin(name)) {
+      var dtg = document.createElement('span');
+      dtg.className = 'adm-tag';
+      dtg.textContent = '[管理员]';
+      dtn.appendChild(dtg);
+    }
     $('dtDate').textContent = fmtTime(row.created_at);
     $('dtContent').textContent = row.content || '（这条帖子只有图片）';
     var likes = Number(row.likes) || 0;
     $('dtLikes').textContent = String(likes);
     var lb = $('dtLike');
     lb.className = 'mini' + (isLiked(row.id) ? ' liked' : '');
-    $('dtDelete').hidden = !(current && current.name === row.author);
+    $('dtDelete').hidden = !(current && (current.name === row.author || isAdmin(current.name)));
     var box = $('dtImgs');
     box.innerHTML = '';
     urls.forEach(function (u) {
@@ -3364,6 +3435,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
   // ============ 启动 ============
   loadCfg();
   loadCurrent();
+  loadAdmins().then(renderAccount);
   loadPosts(true);
   setInterval(function () {
     var d = new Date();
