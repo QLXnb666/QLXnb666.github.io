@@ -3713,10 +3713,83 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     }
   });
 
+  // ============ 实时推送（Supabase Realtime，免费额度内） ============
+  var rtWs = null,
+    rtRef = 0,
+    rtTimer = null,
+    rtRetry = null,
+    rtDebounce = null;
+
+  function rtSend(obj) {
+    if (rtWs && rtWs.readyState === 1) {
+      obj.ref = String(++rtRef);
+      try {
+        rtWs.send(JSON.stringify(obj));
+      } catch (e) {}
+    }
+  }
+
+  function rtRefresh() {
+    // 短时间内多条消息只刷新一次，避免刷屏
+    if (rtDebounce) clearTimeout(rtDebounce);
+    rtDebounce = setTimeout(function () {
+      loadPosts(true);
+    }, 1500);
+  }
+
+  function initRealtime() {
+    if (!ready() || typeof WebSocket === 'undefined') return;
+    if (rtWs && (rtWs.readyState === 0 || rtWs.readyState === 1)) return;
+    try {
+      rtWs = new WebSocket(cfg.url.replace(/^http/, 'ws') + '/realtime/v1/websocket?apikey=' + encodeURIComponent(cfg.key));
+    } catch (e) {
+      return;
+    }
+    rtWs.onopen = function () {
+      rtSend({
+        topic: 'realtime:public:posts',
+        event: 'phx_join',
+        payload: {
+          config: {
+            postgres_changes: [{
+              event: '*',
+              schema: 'public',
+              table: 'posts'
+            }]
+          }
+        }
+      });
+      if (rtTimer) clearInterval(rtTimer);
+      rtTimer = setInterval(function () {
+        rtSend({
+          topic: 'phoenix',
+          event: 'heartbeat',
+          payload: {}
+        });
+      }, 25000);
+    };
+    rtWs.onmessage = function (e) {
+      try {
+        var msg = JSON.parse(e.data);
+        if (msg.topic === 'realtime:public:posts' && msg.event === 'postgres_changes') rtRefresh();
+      } catch (err) {}
+    };
+    rtWs.onclose = function () {
+      if (rtTimer) {
+        clearInterval(rtTimer);
+        rtTimer = null;
+      }
+      if (rtRetry) clearTimeout(rtRetry);
+      rtRetry = setTimeout(initRealtime, 15000);
+    };
+    rtWs.onerror = function () {};
+  }
+
   // ============ 启动 ============
   loadCfg();
   loadCurrent();
   if (current) ensureAlive(function () {});
+  initRealtime();
   loadAdmins().then(renderAccount);
   loadAvatars().then(function () {
     renderAccount();
