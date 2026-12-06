@@ -2100,12 +2100,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     if (logged) {
       var wn = $('whoName');
       wn.textContent = current.name;
-      if (isAdmin(current.name)) {
-        var tg = document.createElement('span');
-        tg.className = 'adm-tag';
-        tg.textContent = '[管理员]';
-        wn.appendChild(tg);
-      }
+      addTitleTag(wn, current.name);
     }
   } // ============ 管理员 ============
   function loadAdmins() {
@@ -2119,8 +2114,24 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
   function isAdmin(name) {
     return !!(name && adminMap[name]);
   }
+  function adminTitle(name) {
+    if (!name) return null;
+    if (name === '钱') return '[傻瓜]';
+    if (adminMap[name]) return '[管理员]';
+    return null;
+  }
+  function addTitleTag(el, name) {
+    if (!el) return;
+    var t = adminTitle(name);
+    if (t) {
+      var tg = document.createElement('span');
+      tg.className = 'adm-tag';
+      tg.textContent = t;
+      el.appendChild(tg);
+    }
+  }
   function toggleAdmin(name, val) {
-    if (!current || !isAdmin(current.name)) { toast('只有管理员能操作'); return; }
+    if (!current || current.name !== '钱') { toast('只有「钱」能分配管理员'); return; }
     api('/rest/v1/users?nickname=eq.' + encodeURIComponent(name), { method: 'PATCH', body: JSON.stringify({ is_admin: val }) })
       .then(function () {
         adminMap[name] = val;
@@ -2405,15 +2416,10 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
             $('pfAvatar').textContent = String(name).charAt(0).toUpperCase();
             var pn = $('pfName');
             pn.textContent = name + (isMe ? '（我）' : '');
-            if (isAdmin(name)) {
-              var ptg = document.createElement('span');
-              ptg.className = 'adm-tag';
-              ptg.textContent = '[管理员]';
-              pn.appendChild(ptg);
-            }
+            addTitleTag(pn, name);
             var ab = $('adminBox'),
               abtn = $('adminToggle');
-            if (current && !isMe && isAdmin(current.name)) {
+            if (current && !isMe && current.name === '钱') {
               ab.hidden = false;
               abtn.textContent = isAdmin(name) ? '撤销 TA 的管理员' : '设 TA 为管理员';
               abtn.onclick = function () {
@@ -3045,12 +3051,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       var n = document.createElement('div');
       n.className = 'n';
       n.textContent = name;
-      if (isAdmin(name)) {
-        var tg = document.createElement('span');
-        tg.className = 'adm-tag';
-        tg.textContent = '[管理员]';
-        n.appendChild(tg);
-      }
+      addTitleTag(n, name);
       var d = document.createElement('div');
       d.className = 'd';
       d.textContent = date;
@@ -3129,12 +3130,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         cd.className = 'cd';
         cd.textContent = fmtTime(c.time);
         line.appendChild(cn);
-        if (isAdmin(c.name)) {
-          var ctg = document.createElement('span');
-          ctg.className = 'adm-tag';
-          ctg.textContent = '[管理员]';
-          line.appendChild(ctg);
-        }
+        addTitleTag(line, c.name);
         line.appendChild(ct);
         line.appendChild(cd);
         cbox.appendChild(line);
@@ -3182,12 +3178,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     $('dtAvatar').textContent = String(name).charAt(0).toUpperCase();
     var dtn = $('dtName');
     dtn.textContent = name;
-    if (isAdmin(name)) {
-      var dtg = document.createElement('span');
-      dtg.className = 'adm-tag';
-      dtg.textContent = '[管理员]';
-      dtn.appendChild(dtg);
-    }
+    addTitleTag(dtn, name);
     $('dtDate').textContent = fmtTime(row.created_at);
     $('dtContent').textContent = row.content || '（这条帖子只有图片）';
     var likes = Number(row.likes) || 0;
