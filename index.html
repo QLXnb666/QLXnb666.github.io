@@ -1686,7 +1686,7 @@ try {
           <span class="fastlg-err" id="loginErr"></span>
         </div>
         <div id="userActions" hidden>
-          <span class="welcome" id="whoBox">欢迎，<b id="whoName">同学</b></span>
+          <span class="welcome" id="whoBox"><span class="avatar" id="whoAvatar">?</span>欢迎，<b id="whoName">同学</b></span>
           <span class="sep-v"></span>
           <button class="login-btn" id="doLogout">退出</button>
         </div>
@@ -1833,6 +1833,7 @@ try {
       <button class="btn-sm" id="pfClose">关闭</button>
     </div>
     <div class="profile-actions" id="pfActions" hidden>
+      <button class="btn-ghost btn-sm" id="openAvatar">修改头像</button>
       <button class="btn-ghost btn-sm" id="openSign">设置签名</button>
       <button class="btn-ghost btn-sm" id="openRename">改昵称</button>
       <button class="btn-ghost btn-sm" id="openPass">改密码</button>
@@ -1840,6 +1841,7 @@ try {
     <div class="profile-actions" id="adminBox" hidden>
       <button class="btn-danger btn-sm" id="adminToggle">设为管理员</button>
     </div>
+    <input type="file" id="avatarFile" accept="image/*" hidden>
     <div class="profile-sign">
       <div class="lbl">个性签名</div>
       <div id="pfSign">这个人很懒，什么都没写～</div>
@@ -1893,7 +1895,8 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     pollTimer = null,
     detailIdx = -1,
     pendingDeleteId = null;
-  var adminMap = {};
+  var adminMap = {},
+    avatarMap = {};
   function $(id) {
     return document.getElementById(id);
   }
@@ -2101,6 +2104,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       var wn = $('whoName');
       wn.textContent = current.name;
       addTitleTag(wn, current.name);
+      setAvatar($('whoAvatar'), current.name);
     }
   } // ============ 管理员 ============
   function loadAdmins() {
@@ -2139,6 +2143,88 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         openProfile(name);
       })
       .catch(function (e) { toast('操作失败：' + ((e && e.message) || '请稍后重试')); });
+  } // ============ 头像（强制压缩） ============
+  function setAvatar(el, name) {
+    if (!el) return;
+    var url = avatarMap[name];
+    if (url) {
+      el.textContent = '';
+      el.style.backgroundImage = 'url("' + url + '")';
+    } else {
+      el.style.backgroundImage = '';
+      el.textContent = String(name || '?').charAt(0).toUpperCase();
+    }
+  }
+  function loadAvatars() {
+    return api('/rest/v1/users?select=nickname,avatar').then(function (rows) {
+      avatarMap = {};
+      (rows || []).forEach(function (u) {
+        if (u && u.nickname && u.avatar) avatarMap[u.nickname] = u.avatar;
+      });
+    }).catch(function () {});
+  }
+  function compressImage(file, maxSide, quality) {
+    return new Promise(function (resolve, reject) {
+      var reader = new FileReader();
+      reader.onerror = function () { reject(new Error('读取图片失败')); };
+      reader.onload = function () {
+        var img = new Image();
+        img.onerror = function () { reject(new Error('图片解析失败')); };
+        img.onload = function () {
+          var w = img.width, h = img.height;
+          if (w > maxSide || h > maxSide) {
+            var r = Math.min(maxSide / w, maxSide / h);
+            w = Math.round(w * r);
+            h = Math.round(h * r);
+          }
+          var cv = document.createElement('canvas');
+          cv.width = w;
+          cv.height = h;
+          var ctx = cv.getContext('2d');
+          ctx.fillStyle = '#fff';
+          ctx.fillRect(0, 0, w, h);
+          ctx.drawImage(img, 0, 0, w, h);
+          cv.toBlob(function (blob) {
+            if (blob) resolve(blob); else reject(new Error('压缩失败'));
+          }, 'image/jpeg', quality || 0.8);
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+  function doAvatar() {
+    if (!current) { toast('请先登录'); return; }
+    var file = $('avatarFile').files && $('avatarFile').files[0];
+    if (!file) { toast('请先选择一张图片'); return; }
+    if (!/^image\//.test(file.type || '')) { toast('只能选图片文件'); return; }
+    var btn = $('openAvatar');
+    btn.disabled = true;
+    toast('正在压缩头像…');
+    compressImage(file, 200, 0.8).then(function (small) {
+      var path = 'avatar_' + encodeURIComponent(current.name) + '_' + Date.now() + '.jpg';
+      var url = cfg.url.replace(/\/$/, '') + '/storage/v1/object/' + cfg.bucket + '/' + path;
+      return fetch(url, {
+        method: 'POST',
+        headers: { 'apikey': cfg.key, 'Authorization': 'Bearer ' + cfg.key, 'Content-Type': 'image/jpeg' },
+        body: small
+      }).then(function (res) {
+        if (!res.ok) throw new Error('上传失败');
+        return cfg.url.replace(/\/$/, '') + '/storage/v1/object/public/' + cfg.bucket + '/' + path;
+      });
+    }).then(function (publicUrl) {
+      return api('/rest/v1/users?nickname=eq.' + encodeURIComponent(current.name), { method: 'PATCH', body: JSON.stringify({ avatar: publicUrl }) })
+        .then(function () { return publicUrl; });
+    }).then(function (publicUrl) {
+      avatarMap[current.name] = publicUrl;
+      setAvatar($('whoAvatar'), current.name);
+      setAvatar($('pfAvatar'), current.name);
+      renderPosts();
+      $('avatarFile').value = '';
+      toast('头像已更新');
+    }).catch(function (e) {
+      toast('上传头像失败：' + ((e && e.message) || '请稍后重试'));
+    }).then(function () { btn.disabled = false; });
   }
   function requireReady() {
     if (!ready()) {
@@ -2413,7 +2499,8 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
           case 5:
             isMe = current && current.name === name;
             $('pfActions').hidden = !isMe;
-            $('pfAvatar').textContent = String(name).charAt(0).toUpperCase();
+            $('pfAvatar').textContent = '';
+            setAvatar($('pfAvatar'), name);
             var pn = $('pfName');
             pn.textContent = name + (isMe ? '（我）' : '');
             addTitleTag(pn, name);
@@ -2698,6 +2785,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
             });
           case 7:
             current.name = nn;
+            if (avatarMap[current.name]) { avatarMap[nn] = avatarMap[current.name]; delete avatarMap[current.name]; }
             saveCurrent();
             closeModal('renameModal');
             toast('昵称已修改为 ' + nn);
@@ -3045,7 +3133,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       author.className = 'author';
       var av = document.createElement('div');
       av.className = 'avatar';
-      av.textContent = String(name).charAt(0).toUpperCase();
+      setAvatar(av, name);
       var meta = document.createElement('div');
       meta.className = 'meta';
       var n = document.createElement('div');
@@ -3175,7 +3263,8 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     if (!row) return;
     var name = row.author || '同学',
       urls = row.images || [];
-    $('dtAvatar').textContent = String(name).charAt(0).toUpperCase();
+    $('dtAvatar').textContent = '';
+    setAvatar($('dtAvatar'), name);
     var dtn = $('dtName');
     dtn.textContent = name;
     addTitleTag(dtn, name);
@@ -3323,6 +3412,12 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     closeModal('passModal');
   };
   $('passSubmit').onclick = doPass;
+  $('openAvatar').onclick = function () {
+    if (!current) { toast('请先登录'); return; }
+    $('avatarFile').value = '';
+    $('avatarFile').click();
+  };
+  $('avatarFile').onchange = doAvatar;
   $('openSign').onclick = function () {
     if (!current) {
       toast('请先登录');
@@ -3427,6 +3522,10 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
   loadCfg();
   loadCurrent();
   loadAdmins().then(renderAccount);
+  loadAvatars().then(function () {
+    renderAccount();
+    renderPosts();
+  });
   loadPosts(true);
   setInterval(function () {
     var d = new Date();
