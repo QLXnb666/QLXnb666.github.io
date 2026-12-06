@@ -1798,9 +1798,19 @@ try {
   <div class="modal">
     <h3>关于</h3>
     <div class="help-list">
-      <div style="text-align:center;border:none;font-size:18px;color:#333;">qlxnb</div>
+      <div id="aboutText" style="text-align:center;border:none;font-size:18px;color:#333;white-space:pre-wrap;word-break:break-word;">加载中…</div>
     </div>
-    <div class="actions"><button class="btn-primary" id="helpClose">关闭</button></div>
+    <div id="aboutEditWrap" hidden style="padding:0 14px 10px;">
+      <textarea id="aboutInput" maxlength="500" placeholder="输入关于文字（最多500字）" style="width:100%;min-height:90px;border:1px solid #999;border-radius:0;padding:7px 8px;font-size:13px;resize:vertical;box-sizing:border-box;"></textarea>
+      <div style="text-align:right;margin-top:6px;">
+        <button class="btn-ghost btn-sm" id="aboutCancel">取消</button>
+        <button class="btn-primary btn-sm" id="aboutSave">保存</button>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn-ghost btn-sm" id="aboutEdit" hidden>修改文字</button>
+      <button class="btn-primary" id="helpClose">关闭</button>
+    </div>
   </div>
 </div>
 
@@ -3358,7 +3368,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
             }
             _context13.p = 2;
             _context13.n = 3;
-            return api('/rest/v1/posts?select=*&order=created_at.desc&limit=' + PAGE + '&offset=' + offset);
+            return api('/rest/v1/posts?select=*&order=created_at.desc&limit=' + PAGE + '&offset=' + offset + '&author=neq.__ABOUT__');
           case 3:
             rows = _context13.v;
             allPosts = allPosts.concat(rows || []);
@@ -3621,6 +3631,55 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
   function closeModal(id) {
     $(id).hidden = true;
   }
+  // ============ 关于文字（仅「钱」可改，存于 posts 表 __ABOUT__ 记录） ============
+  var aboutRecord = null;
+  function loadAbout() {
+    var txt = $('aboutText');
+    txt.textContent = '加载中…';
+    $('aboutEdit').hidden = true;
+    return api('/rest/v1/posts?select=id,content&author=eq.__ABOUT__&limit=1').then(function (rows) {
+      aboutRecord = (rows && rows[0]) || null;
+      txt.textContent = aboutRecord ? (aboutRecord.content || '') : 'qlxnb';
+      if (current && current.name === '钱') $('aboutEdit').hidden = false;
+    }).catch(function () {
+      txt.textContent = 'qlxnb';
+      if (current && current.name === '钱') $('aboutEdit').hidden = false;
+    });
+  }
+  function saveAbout() {
+    if (!current || current.name !== '钱') { toast('只有「钱」能修改关于文字'); return; }
+    var val = $('aboutInput').value;
+    var btn = $('aboutSave');
+    btn.disabled = true;
+    var done = function () {
+      $('aboutEditWrap').hidden = true;
+      $('aboutText').textContent = val;
+      btn.disabled = false;
+      toast('关于文字已保存');
+    };
+    if (aboutRecord) {
+      api('/rest/v1/posts?id=eq.' + encodeURIComponent(aboutRecord.id), {
+        method: 'PATCH', body: JSON.stringify({ content: val })
+      }).then(done).catch(function (e) {
+        btn.disabled = false;
+        toast('保存失败：' + ((e && e.message) || '请稍后重试'));
+      });
+    } else {
+      api('/rest/v1/posts', {
+        method: 'POST',
+        body: JSON.stringify({
+          author: '__ABOUT__', content: val, images: [], likes: 0,
+          comments: [], created_at: new Date().toISOString()
+        })
+      }).then(function (rows) {
+        aboutRecord = (rows && rows[0]) || null;
+        done();
+      }).catch(function (e) {
+        btn.disabled = false;
+        toast('保存失败：' + ((e && e.message) || '请稍后重试'));
+      });
+    }
+  }
 
   // ============ 事件绑定 ============
   $('logoBox').onclick = function () {
@@ -3634,7 +3693,18 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
   };
   $('navAbout').onclick = function () {
     openModal('helpModal');
+    $('aboutEditWrap').hidden = true;
+    loadAbout();
   };
+  $('aboutEdit').onclick = function () {
+    $('aboutInput').value = $('aboutText').textContent;
+    $('aboutEditWrap').hidden = false;
+    $('aboutInput').focus();
+  };
+  $('aboutCancel').onclick = function () {
+    $('aboutEditWrap').hidden = true;
+  };
+  $('aboutSave').onclick = saveAbout;
   $('navAccounts').onclick = function () {
     if (!current || current.name !== '钱') { toast('只有「钱」能看账号列表'); return; }
     openModal('accountsModal');
