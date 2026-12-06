@@ -2394,6 +2394,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       localStorage.removeItem(KEY_USER);
     } catch (e) {}
     renderAccount();
+    showLoginWall();
     toast('你的账号已被管理员删除，已退出登录');
   }
   function ensureAlive(cb) {
@@ -2850,6 +2851,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
             $('regPwd').value = '';
             $('regPwd2').value = '';
             toast('注册成功，欢迎你，' + name + '！');
+            loadPosts(true);
             _context9.n = 11;
             break;
           case 10:
@@ -2926,6 +2928,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
             $('loginPwd').value = '';
             $('loginName').value = '';
             toast('欢迎回来，' + name + '！');
+            loadPosts(true);
             _context0.n = 9;
             break;
           case 8:
@@ -3285,6 +3288,19 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     st.appendChild(b);
     return st;
   }
+  function showLoginWall() {
+    allPosts = [];
+    offset = 0;
+    hasMore = false;
+    var list = $('postList');
+    list.innerHTML = '';
+    var st = document.createElement('div');
+    st.className = 'state';
+    st.textContent = '请登录后再看帖哦！';
+    list.appendChild(st);
+    $('postCount').textContent = '登录后可见';
+    $('btnMore').hidden = true;
+  }
   function loadPosts(_x9) {
     return _loadPosts.apply(this, arguments);
   }
@@ -3295,6 +3311,10 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         while (1) switch (_context13.p = _context13.n) {
           case 0:
             if (ready()) {
+              if (!current) {
+                showLoginWall();
+                return _context13.a(2);
+              }
               _context13.n = 1;
               break;
             }
@@ -3338,6 +3358,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     return _loadPosts.apply(this, arguments);
   }
   function renderPosts() {
+    if (!current) { showLoginWall(); return; }
     var list = $('postList');
     $('postCount').textContent = '共 ' + allPosts.length + ' 条' + (hasMore ? '（可加载更多）' : '');
     if (!allPosts.length) {
@@ -3672,6 +3693,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
   $('doLogout').onclick = function () {
     current = null;
     saveCurrent();
+    showLoginWall();
     toast('已退出登录');
   };
   $('openRename').onclick = function () {
@@ -3817,6 +3839,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
   }
 
   function rtRefresh() {
+    if (!current) return; // 未登录不拉帖子，省流量
     // 短时间内多条消息只刷新一次，避免刷屏
     if (rtDebounce) clearTimeout(rtDebounce);
     rtDebounce = setTimeout(function () {
