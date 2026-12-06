@@ -2149,6 +2149,8 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       (rows || []).forEach(function (u) {
         if (u && u.nickname) adminMap[u.nickname] = !!u.is_admin;
       });
+      usersLoaded = true;
+      if (current && !(current.name in adminMap)) kickDead();
     }).catch(function () {});
   }
   function isAdmin(name) {
@@ -2358,6 +2360,30 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     }
     return true;
   }
+  // 账号存活校验（零流量方案）：
+  // loadAdmins 本来就会在每次打开网页时拉取全部账号名单，
+  // 直接复用这份名单判断当前登录账号是否已被删除——不发任何额外请求
+  var usersLoaded = false;
+  function kickDead() {
+    current = null;
+    try {
+      localStorage.removeItem(KEY_USER);
+    } catch (e) {}
+    renderAccount();
+    toast('你的账号已被管理员删除，已退出登录');
+  }
+  function ensureAlive(cb) {
+    if (!current) {
+      cb(false);
+      return;
+    }
+    if (usersLoaded && !(current.name in adminMap)) {
+      kickDead();
+      cb(false);
+      return;
+    }
+    cb(true);
+  }
 
   // ============ 点赞 ============
   function getLiked() {
@@ -2371,7 +2397,10 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     return getLiked().indexOf(String(id)) >= 0;
   }
   function doLike(_x6) {
-    return _doLike.apply(this, arguments);
+    var _args = arguments;
+    ensureAlive(function (ok) {
+      if (ok) _doLike.apply(null, _args);
+    });
   }
   function _doLike() {
     _doLike = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee5(id) {
@@ -2432,7 +2461,10 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     return _doLike.apply(this, arguments);
   } // ============ 评论 ============
   function doComment() {
-    return _doComment.apply(this, arguments);
+    var _args = arguments;
+    ensureAlive(function (ok) {
+      if (ok) _doComment.apply(null, _args);
+    });
   }
   function _doComment() {
     _doComment = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee6() {
@@ -2515,22 +2547,32 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     return _doComment.apply(this, arguments);
   } // ============ 列表内直接评论（ES5） ============
   function sendInline(row, inp, btn) {
-    if (!current) { toast('请先登录'); return; }
-    var text = (inp.value || '').trim();
-    if (!text) { toast('写点什么再发送吧'); return; }
-    btn.disabled = true;
-    var list = (row.comments || []).slice();
-    list.push({ name: current.name, text: text, time: new Date().toISOString() });
-    api('/rest/v1/posts?id=eq.' + encodeURIComponent(row.id), { method: 'PATCH', body: JSON.stringify({ comments: list }) })
-      .then(function () {
+    ensureAlive(function (ok) {
+      if (!ok) return;
+      if (!current) {
+        toast('请先登录');
+        return;
+      }
+      var text = (inp.value || '').trim();
+      if (!text) {
+        toast('写点什么再发送吧');
+        return;
+      }
+      btn.disabled = true;
+      var list = (row.comments || []).slice();
+      list.push({ name: current.name, text: text, time: new Date().toISOString() });
+      api('/rest/v1/posts?id=eq.' + encodeURIComponent(row.id), { method: 'PATCH', body: JSON.stringify({ comments: list }) }).then(function () {
         row.comments = list;
         row._cformOpen = true;
         inp.value = '';
         renderPosts();
         toast('评论成功！');
-      })
-      .catch(function (e) { toast('评论失败：' + ((e && e.message) || '请稍后重试')); })
-      .then(function () { btn.disabled = false; });
+      }).catch(function (e) {
+        toast('评论失败：' + ((e && e.message) || '请稍后重试'));
+      }).then(function () {
+        btn.disabled = false;
+      });
+    });
   } // ============ 删除 ============
   function askDelete(id) {
     if (!current) {
@@ -2757,6 +2799,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
               hash: hash,
               id: rows && rows[0] && rows[0].id
             };
+            adminMap[name] = false;
             saveCurrent();
             closeModal('registerModal');
             $('regName').value = '';
@@ -2834,6 +2877,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
               hash: hash,
               id: u.id
             };
+            adminMap[name] = adminMap[name] || false;
             saveCurrent();
             $('loginPwd').value = '';
             $('loginName').value = '';
@@ -2917,8 +2961,11 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
               })
             });
           case 7:
+            var _oldName = current.name;
             current.name = nn;
-            if (avatarMap[current.name]) { avatarMap[nn] = avatarMap[current.name]; delete avatarMap[current.name]; }
+            adminMap[nn] = adminMap[_oldName] || false;
+            delete adminMap[_oldName];
+            if (avatarMap[_oldName]) { avatarMap[nn] = avatarMap[_oldName]; delete avatarMap[_oldName]; }
             saveCurrent();
             closeModal('renameModal');
             toast('昵称已修改为 ' + nn);
@@ -3084,7 +3131,10 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     return _doSign.apply(this, arguments);
   } // ============ 帖子 ============
   function doPost() {
-    return _doPost.apply(this, arguments);
+    var _args = arguments;
+    ensureAlive(function (ok) {
+      if (ok) _doPost.apply(null, _args);
+    });
   }
   function _doPost() {
     _doPost = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee12() {
@@ -3662,6 +3712,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
   // ============ 启动 ============
   loadCfg();
   loadCurrent();
+  if (current) ensureAlive(function () {});
   loadAdmins().then(renderAccount);
   loadAvatars().then(function () {
     renderAccount();
