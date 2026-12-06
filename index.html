@@ -2086,7 +2086,8 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
             }
             throw new Error('单张图片不能超过10MB');
           case 1:
-            ext = (file.name.split('.').pop() || 'jpg').replace(/[^a-zA-Z0-9]/g, '').slice(0, 8) || 'jpg';
+            var nm = (file && typeof file.name === 'string') ? file.name : '';
+            ext = ((nm.split('.').pop() || 'jpg').replace(/[^a-zA-Z0-9]/g, '').slice(0, 8) || 'jpg');
             path = Date.now() + '_' + Math.floor(Math.random() * 1e6) + '.' + ext;
             url = cfg.url.replace(/\/$/, '') + '/storage/v1/object/' + cfg.bucket + '/' + path;
             _context4.n = 2;
