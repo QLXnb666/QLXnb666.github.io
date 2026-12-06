@@ -3369,9 +3369,6 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     var d = new Date();
     $('footStat').textContent = '当前时间: ' + d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2) + ' ' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2) + ':' + ('0' + d.getSeconds()).slice(-2) + '  (GMT+8)';
   }, 1000);
-  pollTimer = setInterval(function () {
-    if (!document.hidden && ready()) loadPosts(true);
-  }, 60000);
 })();</script>
 </body>
 </html>
