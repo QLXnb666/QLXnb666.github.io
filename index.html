@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>城关中学八年级三班 · 班级小论坛</title>
+<title>城关中学2025级三班</title>
 <style>
   :root{
     --brand:#2563eb; --brand2:#0ea5e9; --ink:#1f2937; --sub:#6b7280;
@@ -14,21 +14,21 @@
     color:var(--ink);background:linear-gradient(160deg,var(--bg1),var(--bg2) 60%);min-height:100vh;}
   img{max-width:100%;height:auto;display:block;}
   [hidden]{display:none!important;}
-  .app{max-width:860px;margin:0 auto;padding:18px 14px 60px;}
-  header.hero{background:linear-gradient(120deg,var(--brand),var(--brand2));color:#fff;border-radius:18px;
-    padding:22px 20px;box-shadow:0 10px 26px rgba(37,99,235,.24);position:relative;overflow:hidden;}
-  header.hero:after{content:"";position:absolute;right:-40px;top:-50px;width:180px;height:180px;
-    background:rgba(255,255,255,.14);border-radius:50%;}
-  .hero h1{margin:0;font-size:clamp(22px,5vw,30px);letter-spacing:.5px;}
-  .hero p{margin:8px 0 0;opacity:.92;font-size:14px;}
-  .accountbar{margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:14px;
+  .app{max-width:820px;margin:0 auto;padding:0 14px 60px;}
+
+  /* 顶部标题 */
+  header.hero{text-align:center;padding:26px 12px 18px;}
+  header.hero h1{margin:0;font-size:clamp(22px,5.4vw,30px);font-weight:700;letter-spacing:1px;color:var(--brand);}
+  header.hero p{margin:7px 0 0;font-size:13px;color:var(--sub);}
+
+  .accountbar{background:var(--card);border:1px solid var(--line);border-radius:14px;
     padding:12px 14px;display:flex;flex-wrap:wrap;align-items:center;gap:10px;box-shadow:0 4px 14px rgba(0,0,0,.04);}
-  .accountbar .who{display:flex;align-items:center;gap:10px;margin-right:auto;min-width:0;}
+  .accountbar .who{display:flex;align-items:center;gap:10px;margin-right:auto;min-width:0;cursor:pointer;}
+  .accountbar .who:hover .name{color:var(--brand);}
   .avatar{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--brand),var(--brand2));
     color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;flex:0 0 auto;font-size:16px;}
   .who .name{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
   .who .tip{font-size:12px;color:var(--sub);}
-  .spacer{flex:1;}
   button{font-family:inherit;cursor:pointer;border:none;border-radius:10px;padding:9px 14px;font-size:14px;
     font-weight:600;transition:.15s;background:#f1f5f9;color:var(--ink);}
   button:hover{filter:brightness(.97);} button:active{transform:translateY(1px);}
@@ -37,15 +37,18 @@
   .btn-ghost{background:#eef2ff;color:var(--brand);}
   .btn-danger{background:#fee2e2;color:var(--danger);}
   .btn-sm{padding:7px 11px;font-size:13px;}
-  .icon-btn{background:transparent;font-size:18px;padding:6px 9px;}
+
   .toolbar{margin:18px 2px 12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
   .toolbar h2{margin:0;font-size:17px;margin-right:auto;}
   .toolbar .count{font-size:13px;color:var(--sub);}
   .list{display:flex;flex-direction:column;gap:12px;}
   .post{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:15px 16px;
-    cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.04);transition:.15s;}
-  .post:hover{border-color:#c7d7fb;box-shadow:0 8px 20px rgba(37,99,235,.12);transform:translateY(-1px);}
+    box-shadow:0 4px 14px rgba(0,0,0,.04);transition:.15s;user-select:none;-webkit-user-select:none;}
+  .post:hover{border-color:#c7d7fb;box-shadow:0 8px 20px rgba(37,99,235,.12);}
+  .post.pressing{background:#fff5f5;border-color:#fca5a5;}
   .post .head{display:flex;align-items:center;gap:10px;}
+  .post .author{display:flex;align-items:center;gap:10px;min-width:0;cursor:pointer;}
+  .post .author:hover .n{color:var(--brand);}
   .post .avatar{width:34px;height:34px;font-size:14px;}
   .post .meta{min-width:0;}
   .post .meta .n{font-weight:600;font-size:14px;}
@@ -53,9 +56,16 @@
   .post .body{margin:11px 0 0;font-size:14px;line-height:1.7;color:#374151;white-space:pre-wrap;word-break:break-word;}
   .thumbs{margin-top:11px;display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px;}
   .thumbs img{width:100%;height:96px;object-fit:cover;border-radius:9px;border:1px solid var(--line);background:#f3f4f6;}
+  .postbar{display:flex;gap:8px;margin-top:11px;border-top:1px solid var(--line);padding-top:9px;}
+  .mini{font-size:13px;padding:6px 11px;background:#f8fafc;color:var(--ink);border:1px solid var(--line);border-radius:8px;font-weight:600;}
+  .mini.liked{background:#fee2e2;color:var(--danger);border-color:#fca5a5;}
+  .mini:hover{background:#eef2ff;}
   .state{padding:34px 16px;text-align:center;color:var(--sub);font-size:14px;}
   .state .big{font-size:30px;margin-bottom:8px;}
   .loadmore{display:block;margin:16px auto 0;background:#eef2ff;color:var(--brand);padding:10px 20px;}
+  .longtip{text-align:center;font-size:12px;color:#9ca3af;margin-top:14px;}
+
+  /* 弹窗 */
   .mask{position:fixed;inset:0;background:rgba(15,23,42,.5);display:flex;align-items:center;justify-content:center;
     padding:16px;z-index:50;}
   .modal{background:#fff;width:100%;max-width:460px;border-radius:18px;padding:22px;box-shadow:0 24px 60px rgba(0,0,0,.25);
@@ -77,17 +87,53 @@
   .pick:hover{border-color:var(--brand);color:var(--brand);}
   .prev{margin-top:10px;display:grid;grid-template-columns:repeat(auto-fit,minmax(80px,1fr));gap:8px;}
   .prev img{width:100%;height:80px;object-fit:cover;border-radius:8px;}
+
+  /* 详情 */
   .detail .head{display:flex;align-items:center;gap:12px;padding-bottom:14px;border-bottom:1px solid var(--line);}
+  .detail .head .author{display:flex;align-items:center;gap:12px;min-width:0;cursor:pointer;}
+  .detail .head .author:hover .n{color:var(--brand);}
   .detail .content{margin:16px 0;font-size:15px;line-height:1.8;white-space:pre-wrap;word-break:break-word;}
   .detail .imgs{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;}
   .detail .imgs img{width:100%;border-radius:10px;cursor:zoom-in;}
+  .detailbar{display:flex;gap:8px;margin:14px 0;border-top:1px solid var(--line);padding-top:12px;}
+
+  /* 评论区 */
+  .comments{border-top:1px solid var(--line);margin-top:6px;padding-top:12px;}
+  .comments h4{margin:0 0 10px;font-size:15px;}
+  .comment{background:#f8fafc;border-radius:10px;padding:9px 11px;margin-bottom:8px;}
+  .comment .cn{color:var(--brand);font-weight:600;font-size:13px;cursor:pointer;}
+  .comment .ct{color:#374151;font-size:14px;line-height:1.6;margin-top:3px;white-space:pre-wrap;word-break:break-word;}
+  .comment .cd{color:#9ca3af;font-size:11px;margin-top:3px;}
+  .commentbox{display:flex;gap:8px;margin-top:10px;}
+  .commentbox input{flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;padding:10px 11px;font-size:14px;font-family:inherit;outline:none;}
+  .commentbox input:focus{border-color:var(--brand);}
+  .no-comment{font-size:13px;color:var(--sub);padding:6px 0;}
+
+  /* 个人主页 */
+  .profile-top{display:flex;align-items:center;gap:14px;padding-bottom:16px;border-bottom:1px solid var(--line);}
+  .profile-top .avatar{width:54px;height:54px;font-size:22px;}
+  .profile-top .pname{font-size:18px;font-weight:700;}
+  .profile-sign{margin:16px 0;padding:13px 15px;background:#f8fafc;border-radius:12px;font-size:14px;line-height:1.7;color:#374151;white-space:pre-wrap;word-break:break-word;}
+  .profile-sign .lbl{font-size:12px;color:var(--sub);margin-bottom:4px;}
+  .profile-posts h4{margin:18px 0 10px;font-size:15px;}
+  .p-post{border:1px solid var(--line);border-radius:10px;padding:11px 12px;margin-bottom:9px;cursor:pointer;}
+  .p-post:hover{border-color:#c7d7fb;background:#f8fbff;}
+  .p-post .t{font-size:14px;line-height:1.6;white-space:pre-wrap;word-break:break-word;}
+  .p-post .d{font-size:12px;color:var(--sub);margin-top:5px;}
+
   .lightbox{position:fixed;inset:0;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center;z-index:80;padding:20px;}
   .lightbox img{max-width:96%;max-height:92vh;border-radius:8px;}
   .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#111827;color:#fff;
     padding:11px 18px;border-radius:12px;font-size:14px;z-index:100;box-shadow:0 10px 30px rgba(0,0,0,.3);max-width:90%;text-align:center;}
-  .setup-tip{background:#fffbeb;border:1px solid #fde68a;color:#92400e;padding:12px 14px;border-radius:12px;font-size:13px;margin-top:14px;line-height:1.7;}
+
+  /* 确认弹窗 */
+  .confirm .modal{max-width:340px;text-align:center;}
+  .confirm .modal h3{margin-bottom:10px;}
+  .confirm .modal p{font-size:14px;color:var(--sub);margin:0 0 20px;}
+  .confirm .actions{justify-content:center;}
+
   @media (max-width:640px){
-    .app{padding:12px 10px 50px;} header.hero{padding:18px 16px;}
+    .app{padding:0 10px 50px;} header.hero{padding:22px 8px 14px;}
     .accountbar{padding:10px;} .accountbar button{flex:1 1 auto;}
     .who{margin-right:0;width:100%;} .thumbs img{height:80px;} .actions button{flex:1;}
   }
@@ -96,8 +142,8 @@
 <body>
 <div class="app">
   <header class="hero">
-    <h1>城关中学八年级三班</h1>
-    <p>班级小论坛 · 分享文字和图片，记录我们的点滴</p>
+    <h1>城关中学2025级三班</h1>
+    <p>分享文字和图片，记录我们的点滴</p>
   </header>
 
   <div class="accountbar">
@@ -111,39 +157,21 @@
     </div>
     <div id="userActions" hidden>
       <button class="btn-primary btn-sm" id="openCompose">发帖</button>
+      <button class="btn-sm" id="openSign">设置签名</button>
       <button class="btn-sm" id="openRename">改昵称</button>
       <button class="btn-sm" id="openPass">改密码</button>
       <button class="btn-danger btn-sm" id="doLogout">退出</button>
     </div>
-    <button class="icon-btn" id="openSetup" title="设置">⚙</button>
-  </div>
-
-  <div id="setupTip" class="setup-tip" hidden>
-    ⚠️ 还没连接数据库。请先点右上角的 ⚙ 填入 Supabase 的项目地址和 anon key（只需填一次），论坛才能收发帖子。
   </div>
 
   <div class="toolbar">
     <h2>大家的帖子</h2>
     <span class="count" id="postCount">加载中…</span>
-    <button class="btn-ghost btn-sm" id="btnRefresh">刷新</button>
   </div>
 
   <div class="list" id="postList"><div class="state"><div class="big">⏳</div>正在加载帖子…</div></div>
   <button class="loadmore" id="btnMore" hidden>加载更多</button>
-</div>
-
-<!-- 设置 -->
-<div class="mask" id="setupModal" hidden>
-  <div class="modal">
-    <h3>数据库连接设置</h3>
-    <p class="desc">只需填一次，之后自动记住。信息会保存在这个浏览器里。</p>
-    <div class="field"><label>Supabase 项目地址</label><input id="cfgUrl" type="text" placeholder="https://xxxxxxxx.supabase.co"></div>
-    <div class="field"><label>anon public key</label><input id="cfgKey" type="text" placeholder="eyJhbGciOi..."></div>
-    <div class="field"><label>图片存储桶名（一般填 post-images）</label><input id="cfgBucket" type="text" value="post-images"></div>
-    <div class="err" id="setupErr"></div>
-    <div class="actions"><button id="setupCancel">取消</button><button class="btn-primary" id="setupSave">保存</button></div>
-    <p class="hint">这两个值在你的 Supabase 项目后台 → Settings → API 里可以找到。anon key 是公开用的，可以放心放在网页里。</p>
-  </div>
+  <div class="longtip">长按自己发的帖子可删除</div>
 </div>
 
 <!-- 注册 -->
@@ -207,16 +235,77 @@
   </div>
 </div>
 
+<!-- 设置签名 -->
+<div class="mask" id="signModal" hidden>
+  <div class="modal">
+    <h3>设置签名</h3><p class="desc">别人点进你的主页就能看到。</p>
+    <div class="field"><label>个性签名</label><textarea id="signText" maxlength="100" placeholder="写一句话介绍自己吧～" style="min-height:80px"></textarea></div>
+    <div class="err" id="signErr"></div>
+    <div class="actions"><button id="signCancel">取消</button><button class="btn-primary" id="signSubmit">保存</button></div>
+  </div>
+</div>
+
 <!-- 详情 -->
 <div class="mask" id="detailModal" hidden>
   <div class="modal wide detail">
     <div class="head">
-      <div class="avatar" id="dtAvatar">?</div>
-      <div style="min-width:0"><div class="n" id="dtName" style="font-weight:600"></div><div class="d" id="dtDate" style="font-size:12px;color:var(--sub)"></div></div>
+      <div class="author" id="dtAuthor">
+        <div class="avatar" id="dtAvatar">?</div>
+        <div style="min-width:0"><div class="n" id="dtName" style="font-weight:600"></div><div class="d" id="dtDate" style="font-size:12px;color:var(--sub)"></div></div>
+      </div>
       <div class="spacer"></div><button class="btn-sm" id="dtClose">关闭</button>
     </div>
     <div class="content" id="dtContent"></div>
     <div class="imgs" id="dtImgs"></div>
+    <div class="detailbar">
+      <button class="mini" id="dtLike">👍 赞 (<span id="dtLikes">0</span>)</button>
+      <button class="mini btn-ghost" id="dtFocusComment">💬 评论</button>
+      <button class="mini btn-danger" id="dtDelete" hidden>删除</button>
+    </div>
+    <div class="comments">
+      <h4>评论 (<span id="cmtCount">0</span>)</h4>
+      <div id="commentList"></div>
+      <div class="commentbox">
+        <input id="commentInput" type="text" maxlength="300" placeholder="说点什么…" autocomplete="off">
+        <button class="btn-primary" id="commentSend">发送</button>
+      </div>
+      <div class="err" id="commentErr"></div>
+    </div>
+  </div>
+</div>
+
+<!-- 个人主页 -->
+<div class="mask" id="profileModal" hidden>
+  <div class="modal wide">
+    <div class="profile-top">
+      <div class="avatar" id="pfAvatar">?</div>
+      <div>
+        <div class="pname" id="pfName"></div>
+        <div style="font-size:12px;color:var(--sub);margin-top:3px" id="pfCount"></div>
+      </div>
+      <div class="spacer"></div>
+      <button class="btn-sm" id="pfClose">关闭</button>
+    </div>
+    <div class="profile-sign">
+      <div class="lbl">个性签名</div>
+      <div id="pfSign">这个人很懒，什么都没写～</div>
+    </div>
+    <div class="profile-posts">
+      <h4 id="pfPostsTitle">TA 的帖子</h4>
+      <div id="pfPosts"></div>
+    </div>
+  </div>
+</div>
+
+<!-- 删除确认 -->
+<div class="mask confirm" id="confirmModal" hidden>
+  <div class="modal">
+    <h3>删除这条帖子？</h3>
+    <p>删除后无法恢复，确定要删除吗？</p>
+    <div class="actions">
+      <button id="confirmCancel">取消</button>
+      <button class="btn-danger" id="confirmDelete">删除</button>
+    </div>
   </div>
 </div>
 
@@ -226,21 +315,17 @@
 <script>
 (function(){
   'use strict';
-  // ============ 配置（也可在页面右上角 ⚙ 里填，保存在浏览器）============
   var DEFAULT = { url:'https://bxpqhpwzixoorkuhjqdx.supabase.co', key:'sb_publishable_MjcSgeBElRgwqh1zmvwoKg_igV4awC9', bucket:'post-images' };
-  var KEY_CFG='cg3z_forum_cfg', KEY_USER='cg3z_forum_user', KEY_DRAFT='cg3z_forum_draft';
+  var KEY_USER='cg3z_forum_user', KEY_DRAFT='cg3z_forum_draft', KEY_LIKED='cg3z_forum_liked';
   var cfg=null, current=null;
   var allPosts=[], offset=0, PAGE=30, hasMore=false, selectedFiles=[];
-  var toastTimer=null, pollTimer=null;
+  var toastTimer=null, pollTimer=null, detailIdx=-1, pendingDeleteId=null;
+  var longPressTimer=null, longPressFired=false;
 
   function $(id){ return document.getElementById(id); }
   function toast(msg){ var t=$('toast'); t.textContent=msg; t.hidden=false;
     if(toastTimer) clearTimeout(toastTimer); toastTimer=setTimeout(function(){t.hidden=true;},2600); }
-  function loadCfg(){ var saved=null; try{ saved=JSON.parse(localStorage.getItem(KEY_CFG)||'null'); }catch(e){}
-    if(saved&&saved.url&&saved.key) cfg=saved;
-    else if(DEFAULT.url&&DEFAULT.key) cfg={url:DEFAULT.url,key:DEFAULT.key,bucket:DEFAULT.bucket};
-    else cfg=null; return !!cfg; }
-  function saveCfg(){ localStorage.setItem(KEY_CFG,JSON.stringify(cfg)); }
+  function loadCfg(){ if(DEFAULT.url&&DEFAULT.key) cfg={url:DEFAULT.url,key:DEFAULT.key,bucket:DEFAULT.bucket}; else cfg=null; return !!cfg; }
   function ready(){ return !!cfg && !!cfg.url && !!cfg.key; }
   function fmtTime(iso){ var d=new Date(iso); if(isNaN(d.getTime())) return iso;
     function p(n){return n<10?'0'+n:''+n;}
@@ -268,8 +353,8 @@
     var txt=await res.text(); return txt?JSON.parse(txt):[];
   }
   async function findUser(name){
-    var q='/rest/v1/users?select=*&nickname=eq.'+encodeURIComponent(name)+'&limit=1';
-    var rows=await api(q); return rows[0]||null;
+    var rows=await api('/rest/v1/users?select=*&nickname=eq.'+encodeURIComponent(name)+'&limit=1');
+    return rows[0]||null;
   }
   async function uploadImage(file){
     if(file.size>10*1024*1024) throw new Error('单张图片不能超过10MB');
@@ -287,11 +372,93 @@
   function renderAccount(){
     var logged=!!current;
     $('guestActions').hidden=logged; $('userActions').hidden=!logged;
-    if(logged){ $('whoAvatar').textContent=current.name.charAt(0).toUpperCase(); $('whoName').textContent=current.name; $('whoTip').textContent='已登录，可以发帖啦'; }
+    if(logged){ $('whoAvatar').textContent=current.name.charAt(0).toUpperCase(); $('whoName').textContent=current.name; $('whoTip').textContent='点名字可进入我的主页'; }
     else{ $('whoAvatar').textContent='?'; $('whoName').textContent='未登录'; $('whoTip').textContent='注册或登录账号后即可发帖'; }
   }
+  function requireReady(){ if(!ready()){ toast('数据库未配置'); return false; } return true; }
 
-  function requireReady(){ if(!ready()){ $('setupTip').hidden=false; toast('请先点 ⚙ 配置数据库'); return false; } $('setupTip').hidden=true; return true; }
+  // ============ 点赞 ============
+  function getLiked(){ try{ return JSON.parse(localStorage.getItem(KEY_LIKED)||'[]'); }catch(e){ return []; } }
+  function isLiked(id){ return getLiked().indexOf(String(id))>=0; }
+  async function doLike(id){
+    if(!requireReady()) return;
+    if(isLiked(id)){ toast('你已经点过赞啦'); return; }
+    var row=allPosts.filter(function(p){return String(p.id)===String(id);})[0];
+    if(!row) return;
+    var newLikes=(Number(row.likes)||0)+1;
+    try{
+      await api('/rest/v1/posts?id=eq.'+encodeURIComponent(id),{method:'PATCH',body:JSON.stringify({likes:newLikes})});
+      var liked=getLiked(); liked.push(String(id)); localStorage.setItem(KEY_LIKED,JSON.stringify(liked));
+      row.likes=newLikes; renderPosts();
+      if(detailIdx>=0 && allPosts[detailIdx] && String(allPosts[detailIdx].id)===String(id)) renderDetail(detailIdx);
+      toast('点赞成功！');
+    }catch(e){ toast('点赞失败：'+(e.message||'请稍后重试')); }
+  }
+
+  // ============ 评论 ============
+  async function doComment(){
+    if(!requireReady()) return;
+    if(!current){ $('commentErr').textContent='请先登录再评论'; return; }
+    if(detailIdx<0) return;
+    var row=allPosts[detailIdx]; if(!row) return;
+    var text=$('commentInput').value.trim(); $('commentErr').textContent='';
+    if(!text){ $('commentErr').textContent='写点什么再发送吧'; return; }
+    var btn=$('commentSend'); btn.disabled=true;
+    try{
+      var list=(row.comments||[]).slice();
+      list.push({name:current.name,text:text,time:new Date().toISOString()});
+      await api('/rest/v1/posts?id=eq.'+encodeURIComponent(row.id),{method:'PATCH',body:JSON.stringify({comments:list})});
+      row.comments=list; $('commentInput').value=''; renderDetail(detailIdx); renderPosts(); toast('评论成功！');
+    }catch(e){ $('commentErr').textContent='评论失败：'+(e.message||'请稍后重试'); }
+    finally{ btn.disabled=false; }
+  }
+
+  // ============ 删除 ============
+  function askDelete(id){
+    if(!current){ toast('请先登录'); return; }
+    var row=allPosts.filter(function(p){return String(p.id)===String(id);})[0];
+    if(!row) return;
+    if(row.author!==current.name){ toast('只能删除自己发的帖子'); return; }
+    pendingDeleteId=id; $('confirmModal').hidden=false;
+  }
+  async function doDelete(){
+    if(!pendingDeleteId) return;
+    var id=pendingDeleteId; $('confirmModal').hidden=true; pendingDeleteId=null;
+    try{
+      await api('/rest/v1/posts?id=eq.'+encodeURIComponent(id),{method:'DELETE'});
+      allPosts=allPosts.filter(function(p){return String(p.id)!==String(id);});
+      if(detailIdx>=0 && allPosts[detailIdx] && String(allPosts[detailIdx].id)===String(id)){ closeModal('detailModal'); detailIdx=-1; }
+      renderPosts(); toast('已删除');
+    }catch(e){ toast('删除失败：'+(e.message||'请稍后重试')); }
+  }
+
+  // ============ 个人主页 ============
+  async function openProfile(name,userId){
+    if(!name) return;
+    var sign='';
+    try{
+      var u=await findUser(name);
+      if(u && u.signature) sign=u.signature;
+    }catch(e){}
+    var isMe=current && current.name===name;
+    $('pfAvatar').textContent=String(name).charAt(0).toUpperCase();
+    $('pfName').textContent=name+(isMe?'（我）':'');
+    $('pfSign').textContent=sign||'这个人很懒，什么都没写～';
+    $('pfPostsTitle').textContent=isMe?'我发的帖子':'TA 的帖子';
+    var mine=allPosts.filter(function(p){return p.author===name;});
+    $('pfCount').textContent='共 '+mine.length+' 条帖子';
+    var box=$('pfPosts'); box.innerHTML='';
+    if(!mine.length){ var np=document.createElement('div'); np.className='no-comment'; np.textContent='还没有发过帖子'; box.appendChild(np); }
+    mine.forEach(function(p){
+      var item=document.createElement('div'); item.className='p-post';
+      var t=document.createElement('div'); t.className='t'; t.textContent=(p.content||'（图片帖）').slice(0,120);
+      var d=document.createElement('div'); d.className='d'; d.textContent=fmtTime(p.created_at)+'  ·  👍 '+(Number(p.likes)||0)+'  ·  💬 '+((p.comments||[]).length);
+      item.appendChild(t); item.appendChild(d);
+      item.addEventListener('click',function(){ closeModal('profileModal'); var idx=allPosts.indexOf(p); if(idx>=0) showDetail(idx); });
+      box.appendChild(item);
+    });
+    openModal('profileModal');
+  }
 
   // ============ 账号操作 ============
   async function doRegister(){
@@ -306,7 +473,7 @@
       var exist=await findUser(name);
       if(exist){ $('regErr').textContent='这个昵称已经有人用了，换一个吧'; return; }
       var hash=await hashPwd(p1);
-      var rows=await api('/rest/v1/users',{method:'POST',body:JSON.stringify({nickname:name,password_hash:hash,created_at:new Date().toISOString()})});
+      var rows=await api('/rest/v1/users',{method:'POST',body:JSON.stringify({nickname:name,password_hash:hash,signature:'',created_at:new Date().toISOString()})});
       current={name:name,hash:hash,id:rows&&rows[0]&&rows[0].id}; saveCurrent();
       closeModal('registerModal'); $('regName').value=''; $('regPwd').value=''; $('regPwd2').value='';
       toast('注册成功，欢迎你，'+name+'！');
@@ -359,6 +526,17 @@
     }catch(e){ $('passErr').textContent='修改失败：'+(e.message||'请稍后重试'); }
     finally{ btn.disabled=false; }
   }
+  async function doSign(){
+    if(!current){ toast('请先登录'); return; }
+    if(!requireReady()) return;
+    var sign=$('signText').value.trim(); $('signErr').textContent='';
+    var btn=$('signSubmit'); btn.disabled=true;
+    try{
+      if(current.id) await api('/rest/v1/users?id=eq.'+encodeURIComponent(current.id),{method:'PATCH',body:JSON.stringify({signature:sign})});
+      closeModal('signModal'); toast('签名已保存');
+    }catch(e){ $('signErr').textContent='保存失败：'+(e.message||'请稍后重试'); }
+    finally{ btn.disabled=false; }
+  }
 
   // ============ 帖子 ============
   async function doPost(){
@@ -370,7 +548,7 @@
     try{
       var urls=[];
       for(var i=0;i<selectedFiles.length;i++) urls.push(await uploadImage(selectedFiles[i]));
-      await api('/rest/v1/posts',{method:'POST',body:JSON.stringify({author:current.name,content:text,images:urls,created_at:new Date().toISOString()})});
+      await api('/rest/v1/posts',{method:'POST',body:JSON.stringify({author:current.name,content:text,images:urls,likes:0,comments:[],created_at:new Date().toISOString()})});
       localStorage.removeItem(KEY_DRAFT);
       $('postText').value=''; selectedFiles=[]; $('postPrev').innerHTML=''; $('postFiles').value='';
       closeModal('composeModal'); toast('发布成功！'); await loadPosts(true);
@@ -381,8 +559,7 @@
     var a=document.createElement('div'); a.className='big'; a.textContent=icon;
     var b=document.createElement('div'); b.textContent=msg; st.appendChild(a); st.appendChild(b); return st; }
   async function loadPosts(reset){
-    if(!ready()){ $('setupTip').hidden=false; $('postList').innerHTML=''; $('postList').appendChild(emptyState('⚙️','请先点右上角 ⚙ 配置数据库')); $('postCount').textContent='未配置'; return; }
-    $('setupTip').hidden=true;
+    if(!ready()){ $('postList').innerHTML=''; $('postList').appendChild(emptyState('⚙️','数据库未配置')); $('postCount').textContent='未配置'; return; }
     if(reset){ allPosts=[]; offset=0; hasMore=false; }
     var list=$('postList');
     if(reset){ list.innerHTML=''; list.appendChild(emptyState('⏳','正在加载帖子…')); }
@@ -399,30 +576,86 @@
     var frag=document.createDocumentFragment();
     allPosts.forEach(function(row,idx){
       var name=row.author||'同学', date=fmtTime(row.created_at), text=row.content||'', urls=row.images||[];
+      var likes=Number(row.likes)||0, cmts=(row.comments||[]).length;
       var card=document.createElement('div'); card.className='post';
       var head=document.createElement('div'); head.className='head';
+      var author=document.createElement('div'); author.className='author';
       var av=document.createElement('div'); av.className='avatar'; av.textContent=String(name).charAt(0).toUpperCase();
       var meta=document.createElement('div'); meta.className='meta';
       var n=document.createElement('div'); n.className='n'; n.textContent=name;
       var d=document.createElement('div'); d.className='d'; d.textContent=date;
-      meta.appendChild(n); meta.appendChild(d); head.appendChild(av); head.appendChild(meta); card.appendChild(head);
+      meta.appendChild(n); meta.appendChild(d); author.appendChild(av); author.appendChild(meta);
+      author.addEventListener('click',function(e){ e.stopPropagation(); openProfile(name,row.author_id); });
+      head.appendChild(author); card.appendChild(head);
       if(text){ var body=document.createElement('div'); body.className='body'; body.textContent=text.length>140?text.slice(0,140)+'…':text; card.appendChild(body); }
       if(urls.length){ var th=document.createElement('div'); th.className='thumbs';
         urls.slice(0,3).forEach(function(u,i){ var im=document.createElement('img'); im.src=u; im.alt='帖子图片'; im.loading=i>1?'lazy':'eager'; th.appendChild(im); });
         card.appendChild(th); }
-      card.addEventListener('click',function(){ showDetail(idx); }); frag.appendChild(card);
+      var bar=document.createElement('div'); bar.className='postbar';
+      var lb=document.createElement('button'); lb.className='mini'+(isLiked(row.id)?' liked':'');
+      lb.textContent='👍 '+likes; lb.addEventListener('click',function(e){ e.stopPropagation(); doLike(row.id); });
+      var cb=document.createElement('button'); cb.className='mini'; cb.textContent='💬 '+cmts;
+      cb.addEventListener('click',function(e){ e.stopPropagation(); showDetail(idx); $('commentInput').focus(); });
+      bar.appendChild(lb); bar.appendChild(cb); card.appendChild(bar);
+      // 长按删除（仅自己的帖子）
+      bindLongPress(card,row.id);
+      card.addEventListener('click',function(){ if(!longPressFired) showDetail(idx); });
+      frag.appendChild(card);
     });
     list.innerHTML=''; list.appendChild(frag); $('btnMore').hidden=!hasMore;
   }
+  function bindLongPress(el,id){
+    el.addEventListener('touchstart',function(e){
+      if(!current || current.name!==findAuthor(id)) return;
+      longPressFired=false;
+      el.classList.add('pressing');
+      longPressTimer=setTimeout(function(){ longPressFired=true; el.classList.remove('pressing'); askDelete(id); },600);
+    },{passive:true});
+    var cancel=function(){ el.classList.remove('pressing'); if(longPressTimer){ clearTimeout(longPressTimer); longPressTimer=null; } };
+    el.addEventListener('touchend',cancel); el.addEventListener('touchmove',cancel); el.addEventListener('touchcancel',cancel);
+    el.addEventListener('mousedown',function(e){
+      if(e.button!==0) return;
+      if(!current || current.name!==findAuthor(id)) return;
+      longPressFired=false; el.classList.add('pressing');
+      longPressTimer=setTimeout(function(){ longPressFired=true; el.classList.remove('pressing'); askDelete(id); },600);
+    });
+    ['mouseup','mouseleave'].forEach(function(ev){ el.addEventListener(ev,cancel); });
+  }
+  function findAuthor(id){ var r=allPosts.filter(function(p){return String(p.id)===String(id);})[0]; return r?r.author:null; }
+
   function showDetail(idx){
+    var row=allPosts[idx]; if(!row) return;
+    renderDetail(idx); openModal('detailModal');
+  }
+  function renderDetail(idx){
+    detailIdx=idx;
     var row=allPosts[idx]; if(!row) return;
     var name=row.author||'同学', urls=row.images||[];
     $('dtAvatar').textContent=String(name).charAt(0).toUpperCase(); $('dtName').textContent=name;
     $('dtDate').textContent=fmtTime(row.created_at); $('dtContent').textContent=row.content||'（这条帖子只有图片）';
+    var likes=Number(row.likes)||0;
+    $('dtLikes').textContent=String(likes);
+    var lb=$('dtLike'); lb.className='mini'+(isLiked(row.id)?' liked':'');
+    // 删除按钮：只对自己的帖子显示
+    $('dtDelete').hidden=!(current && current.name===row.author);
     var box=$('dtImgs'); box.innerHTML='';
     urls.forEach(function(u){ var im=document.createElement('img'); im.src=u; im.alt='帖子图片'; im.loading='lazy';
       im.addEventListener('click',function(){ $('lightboxImg').src=u; $('lightbox').hidden=false; }); box.appendChild(im); });
-    openModal('detailModal');
+    var cmts=row.comments||[];
+    $('cmtCount').textContent=String(cmts.length);
+    var cbox=$('commentList'); cbox.innerHTML='';
+    if(!cmts.length){ var np=document.createElement('div'); np.className='no-comment'; np.textContent='还没有评论，来抢沙发吧！'; cbox.appendChild(np); }
+    else{
+      cmts.forEach(function(c){
+        var item=document.createElement('div'); item.className='comment';
+        var cn=document.createElement('div'); cn.className='cn'; cn.textContent=c.name||'同学';
+        cn.addEventListener('click',function(){ openProfile(c.name); });
+        var ct=document.createElement('div'); ct.className='ct'; ct.textContent=c.text||'';
+        var cd=document.createElement('div'); cd.className='cd'; cd.textContent=fmtTime(c.time);
+        item.appendChild(cn); item.appendChild(ct); item.appendChild(cd); cbox.appendChild(item);
+      });
+    }
+    $('commentErr').textContent='';
   }
 
   function renderPreview(){ var box=$('postPrev'); box.innerHTML='';
@@ -432,16 +665,7 @@
   function openModal(id){ $(id).hidden=false; } function closeModal(id){ $(id).hidden=true; }
 
   // ============ 事件绑定 ============
-  function openSetup(){ $('cfgUrl').value=cfg?cfg.url:''; $('cfgKey').value=cfg?cfg.key:''; $('cfgBucket').value=cfg?cfg.bucket:'post-images'; $('setupErr').textContent=''; openModal('setupModal'); }
-  $('openSetup').onclick=openSetup;
-  $('setupCancel').onclick=function(){ closeModal('setupModal'); };
-  $('setupSave').onclick=function(){
-    var url=$('cfgUrl').value.trim().replace(/\/$/,''), key=$('cfgKey').value.trim(), bucket=$('cfgBucket').value.trim()||'post-images';
-    if(!url||!key){ $('setupErr').textContent='项目地址和 anon key 都要填'; return; }
-    if(url.indexOf('http')!==0){ $('setupErr').textContent='地址要以 https:// 开头'; return; }
-    cfg={url:url,key:key,bucket:bucket}; saveCfg(); closeModal('setupModal'); toast('设置已保存');
-    loadPosts(true);
-  };
+  $('whoBox').onclick=function(){ if(current) openProfile(current.name); else { toast('请先登录'); } };
   $('openRegister').onclick=function(){ if(!requireReady())return; $('regErr').textContent=''; openModal('registerModal'); };
   $('regCancel').onclick=function(){ closeModal('registerModal'); }; $('regSubmit').onclick=doRegister;
   $('openLogin').onclick=function(){ if(!requireReady())return; $('loginErr').textContent=''; openModal('loginModal'); };
@@ -451,22 +675,34 @@
   $('renameCancel').onclick=function(){ closeModal('renameModal'); }; $('renameSubmit').onclick=doRename;
   $('openPass').onclick=function(){ $('passErr').textContent=''; $('oldPwd').value=''; $('newPwd').value=''; $('newPwd2').value=''; openModal('passModal'); };
   $('passCancel').onclick=function(){ closeModal('passModal'); }; $('passSubmit').onclick=doPass;
+  $('openSign').onclick=function(){ if(!current){ toast('请先登录'); return; } $('signErr').textContent=''; $('signText').value=''; openModal('signModal'); };
+  $('signCancel').onclick=function(){ closeModal('signModal'); }; $('signSubmit').onclick=doSign;
   $('openCompose').onclick=function(){ if(!current){ toast('请先登录'); return; } $('postErr').textContent=''; loadDraft(); openModal('composeModal'); };
   $('postCancel').onclick=function(){ saveDraft(); closeModal('composeModal'); }; $('postSubmit').onclick=doPost;
   $('pickZone').onclick=function(){ $('postFiles').click(); };
   $('postFiles').onchange=function(e){ var f=Array.prototype.slice.call(e.target.files||[]);
     selectedFiles=f.filter(function(x){return String(x.type).indexOf('image/')===0;}).slice(0,6); renderPreview(); };
   $('postText').addEventListener('input',saveDraft);
-  $('btnRefresh').onclick=function(){ loadPosts(true); toast('已刷新'); };
   $('btnMore').onclick=function(){ loadPosts(false); };
-  $('dtClose').onclick=function(){ closeModal('detailModal'); };
+  $('dtClose').onclick=function(){ closeModal('detailModal'); detailIdx=-1; };
+  $('dtAuthor').onclick=function(e){ e.stopPropagation(); if(detailIdx>=0){ var r=allPosts[detailIdx]; if(r) openProfile(r.author); } };
+  $('dtLike').onclick=function(){ if(detailIdx>=0) doLike(allPosts[detailIdx].id); };
+  $('dtFocusComment').onclick=function(){ $('commentInput').focus(); };
+  $('dtDelete').onclick=function(){ if(detailIdx>=0) askDelete(allPosts[detailIdx].id); };
+  $('commentSend').onclick=doComment;
+  $('commentInput').addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); doComment(); } });
+  $('pfClose').onclick=function(){ closeModal('profileModal'); };
+  $('confirmCancel').onclick=function(){ $('confirmModal').hidden=true; pendingDeleteId=null; };
+  $('confirmDelete').onclick=doDelete;
   $('lightbox').onclick=function(){ $('lightbox').hidden=true; };
-  ['registerModal','loginModal','composeModal','renameModal','passModal','setupModal'].forEach(function(id){
+  ['registerModal','loginModal','composeModal','renameModal','passModal','signModal'].forEach(function(id){
     $(id).addEventListener('click',function(e){ if(e.target===this) this.hidden=true; }); });
+  $('detailModal').addEventListener('click',function(e){ if(e.target===this){ this.hidden=true; detailIdx=-1; } });
+  $('profileModal').addEventListener('click',function(e){ if(e.target===this) this.hidden=true; });
+  $('confirmModal').addEventListener('click',function(e){ if(e.target===this){ this.hidden=true; pendingDeleteId=null; } });
 
   // ============ 启动 ============
   loadCfg(); loadCurrent(); loadPosts(true);
-  // 简单轮询：每 20 秒自动刷新，实现"多人实时看到新帖"
   pollTimer=setInterval(function(){ if(!document.hidden && ready()) loadPosts(true); },20000);
 })();
 </script>
