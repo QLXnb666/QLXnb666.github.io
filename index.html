@@ -3182,7 +3182,9 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
             _t1 = urls;
             _t10 = _t1.push;
             _context12.n = 6;
-            return uploadImage(selectedFiles[i]);
+            return compressImage(selectedFiles[i], 1280, 0.8).then(function (small) {
+              return uploadImage(small);
+            });
           case 6:
             _t10.call(_t1, _context12.v);
           case 7:
