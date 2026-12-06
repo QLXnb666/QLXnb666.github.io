@@ -182,6 +182,12 @@
   .inline-form .btn-primary{padding:5px 12px;font-size:12px;}
   /* 管理员标识 */
   .adm-tag{color:#c00;font-weight:700;font-size:12px;margin-left:4px;white-space:nowrap;}
+  /* 账号列表 */
+  .acc-row{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px dotted #ddd;}
+  .acc-row:last-child{border-bottom:none;}
+  .acc-row .avatar{width:26px;height:26px;font-size:12px;flex:0 0 auto;}
+  .acc-row .an{flex:1;min-width:0;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .acc-row .btn-sm{padding:4px 8px;font-size:12px;flex:0 0 auto;}
   .no-comment{font-size:12px;color:#666;padding:4px 0;}
 
   /* 个人主页 */
@@ -1707,6 +1713,7 @@ try {
         <button class="nav-tab active" id="navHome">网站</button>
         <span class="nav-sep"></span>
         <button class="nav-tab" id="navAbout">关于</button>
+        <button class="nav-tab" id="navAccounts" hidden>账号列表</button>
       </div>
       <button class="nav-post-btn" id="openCompose">＋ 发表帖子</button>
     </div>
@@ -1867,6 +1874,28 @@ try {
     <div class="actions">
       <button id="confirmCancel">取消</button>
       <button class="btn-danger" id="confirmDelete">删除</button>
+    </div>
+  </div>
+</div>
+
+<!-- 账号列表（仅管理员可见） -->
+<div class="mask" id="accountsModal" hidden>
+  <div class="modal">
+    <h3>账号列表</h3>
+    <p class="desc">所有注册账号，管理操作需要二次确认。</p>
+    <div id="accList" style="padding:6px 14px 0"></div>
+    <div class="actions"><button id="accClose">关闭</button></div>
+  </div>
+</div>
+
+<!-- 账号操作二次确认 -->
+<div class="mask confirm" id="accConfirmModal" hidden>
+  <div class="modal">
+    <h3 id="accConfirmTitle">确认操作？</h3>
+    <p id="accConfirmText"></p>
+    <div class="actions">
+      <button id="accConfirmCancel">取消</button>
+      <button class="btn-danger" id="accConfirmOk">确定</button>
     </div>
   </div>
 </div>
@@ -2111,6 +2140,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       wn.textContent = current.name;
       addTitleTag(wn, current.name);
       setAvatar($('whoAvatar'), current.name);
+      $('navAccounts').hidden = current.name !== '钱';
     }
   } // ============ 管理员 ============
   function loadAdmins() {
@@ -2231,6 +2261,95 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     }).catch(function (e) {
       toast('上传头像失败：' + ((e && e.message) || '请稍后重试'));
     }).then(function () { btn.disabled = false; });
+  } // ============ 账号列表（仅钱可见） ============
+  function loadAccounts() {
+    var box = $('accList');
+    box.innerHTML = '<div class="no-comment">加载中…</div>';
+    return api('/rest/v1/users?select=nickname,is_admin&order=nickname.asc').then(function (rows) {
+      var list = rows || [];
+      box.innerHTML = '';
+      if (!list.length) {
+        box.innerHTML = '<div class="no-comment">还没有账号</div>';
+        return;
+      }
+      list.forEach(function (u) {
+        var row = document.createElement('div');
+        row.className = 'acc-row';
+        var av = document.createElement('div');
+        av.className = 'avatar';
+        setAvatar(av, u.nickname);
+        var nm = document.createElement('div');
+        nm.className = 'an';
+        nm.textContent = u.nickname;
+        addTitleTag(nm, u.nickname);
+        if (!adminTitle(u.nickname) && u.is_admin) {
+          var t = document.createElement('span');
+          t.className = 'adm-tag';
+          t.textContent = '[管理员]';
+          nm.appendChild(t);
+        }
+        var b1 = document.createElement('button');
+        b1.className = 'btn-ghost btn-sm';
+        b1.textContent = u.is_admin ? '撤销管理员' : '设为管理员';
+        b1.onclick = function () { askAcc('admin', u.nickname); };
+        var b2 = document.createElement('button');
+        b2.className = 'btn-danger btn-sm';
+        b2.textContent = '删除';
+        b2.onclick = function () { askAcc('del', u.nickname); };
+        row.appendChild(av);
+        row.appendChild(nm);
+        row.appendChild(b1);
+        row.appendChild(b2);
+        box.appendChild(row);
+      });
+    }).catch(function () {
+      box.innerHTML = '<div class="no-comment">加载失败，请稍后重试</div>';
+    });
+  }
+  var pendingAcc = null;
+  function askAcc(type, name) {
+    if (!current || current.name !== '钱') { toast('只有「钱」能操作'); return; }
+    pendingAcc = { type: type, name: name };
+    if (type === 'admin') {
+      $('accConfirmTitle').textContent = adminMap[name] ? '撤销管理员' : '设为管理员';
+      $('accConfirmText').textContent = adminMap[name]
+        ? '确定要撤销「' + name + '」的管理员权限吗？'
+        : '确定要把「' + name + '」设为管理员吗？';
+      $('accConfirmOk').textContent = '确定';
+    } else {
+      if (name === '钱') { toast('不能删除自己的账号'); return; }
+      $('accConfirmTitle').textContent = '删除账号';
+      $('accConfirmText').textContent = '确定要删除账号「' + name + '」吗？删除后无法恢复，TA 发的帖子会保留。';
+      $('accConfirmOk').textContent = '删除';
+    }
+    $('accConfirmModal').hidden = false;
+  }
+  function doAcc() {
+    if (!pendingAcc) return;
+    var type = pendingAcc.type,
+      name = pendingAcc.name;
+    $('accConfirmModal').hidden = true;
+    pendingAcc = null;
+    if (type === 'admin') {
+      var val = !adminMap[name];
+      api('/rest/v1/users?nickname=eq.' + encodeURIComponent(name), { method: 'PATCH', body: JSON.stringify({ is_admin: val }) })
+        .then(function () {
+          adminMap[name] = val;
+          toast(val ? '已设「' + name + '」为管理员' : '已撤销「' + name + '」的管理员');
+          renderAccount();
+          return loadAccounts();
+        })
+        .catch(function (e) { toast('操作失败：' + ((e && e.message) || '请稍后重试')); });
+    } else {
+      api('/rest/v1/users?nickname=eq.' + encodeURIComponent(name), { method: 'DELETE' })
+        .then(function () {
+          delete adminMap[name];
+          delete avatarMap[name];
+          toast('账号「' + name + '」已删除');
+          return loadAccounts();
+        })
+        .catch(function (e) { toast('删除失败：' + ((e && e.message) || '请稍后重试')); });
+    }
   }
   function requireReady() {
     if (!ready()) {
@@ -3376,6 +3495,14 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
   $('navAbout').onclick = function () {
     openModal('helpModal');
   };
+  $('navAccounts').onclick = function () {
+    if (!current || current.name !== '钱') { toast('只有「钱」能看账号列表'); return; }
+    openModal('accountsModal');
+    loadAccounts();
+  };
+  $('accClose').onclick = function () { closeModal('accountsModal'); };
+  $('accConfirmCancel').onclick = function () { $('accConfirmModal').hidden = true; pendingAcc = null; };
+  $('accConfirmOk').onclick = doAcc;
   $('helpClose').onclick = function () {
     closeModal('helpModal');
   };
@@ -3511,7 +3638,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
   $('lightbox').onclick = function () {
     $('lightbox').hidden = true;
   };
-  ['registerModal', 'composeModal', 'renameModal', 'passModal', 'signModal', 'helpModal'].forEach(function (id) {
+  ['registerModal', 'composeModal', 'renameModal', 'passModal', 'signModal', 'helpModal', 'accountsModal'].forEach(function (id) {
     $(id).addEventListener('click', function (e) {
       if (e.target === this) this.hidden = true;
     });
