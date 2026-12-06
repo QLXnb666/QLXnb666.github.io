@@ -215,18 +215,24 @@
   .confirm .actions{justify-content:center;}
 
   @media (max-width:640px){
-    .hd-inner{padding:8px 10px;flex-wrap:wrap;}
-    .logo-badge{width:36px;height:36px;font-size:16px;}
-    .logo-main{font-size:17px;}
+    .hd-inner{padding:8px 10px;flex-wrap:wrap;gap:8px;}
+    .logo{flex:0 1 auto;min-width:0;}
+    .logo-badge{width:30px;height:30px;font-size:14px;}
+    .logo-main{font-size:15px;}
+    .logo-main::after{font-size:11px;}
+    .hd-account{flex:0 0 auto;margin-left:auto;}
     .fastlg{width:100%;justify-content:flex-start;margin-top:6px;gap:4px;}
     .fastlg input{flex:0 1 88px;width:88px;padding:5px 5px;}
     .fastlg .login-btn{padding:5px 10px;}
     .fastlg .sep-v{margin:0 5px;}
     .fastlg-err{left:0;right:auto;}
-    .login-btn{padding:5px 10px;font-size:12px;}
+    #userActions{white-space:nowrap;}
+    .login-btn{padding:4px 9px;font-size:12px;}
     .reg-link{font-size:12px;}
-    .sep-v{margin:0 6px;height:18px;}
+    .sep-v{margin:0 5px;height:16px;}
     .welcome{font-size:12px;}
+    #whoAvatar{width:18px;height:18px;font-size:10px;margin-right:1px;}
+    #userActions .adm-tag{font-size:11px;}
     .nav-inner{padding:0 8px;}
     .nav-tab{padding:8px 12px;font-size:13px;}
     .nav-post-btn{padding:4px 8px;font-size:12px;}
