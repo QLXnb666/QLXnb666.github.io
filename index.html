@@ -1884,7 +1884,7 @@ try {
     <h3>账号列表</h3>
     <p class="desc">所有注册账号，管理操作需要二次确认。</p>
     <div id="accList" style="padding:6px 14px 0"></div>
-    <div class="actions"><button id="accClose">关闭</button></div>
+    <div class="actions"><button id="accClose">关闭</button><button class="btn-ghost" id="orphanBtn">清理孤儿图片</button></div>
   </div>
 </div>
 
@@ -2343,14 +2343,28 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         })
         .catch(function (e) { toast('操作失败：' + ((e && e.message) || '请稍后重试')); });
     } else {
-      api('/rest/v1/posts?author=eq.' + encodeURIComponent(name), { method: 'DELETE' })
-        .then(function () {
+      api('/rest/v1/posts?author=eq.' + encodeURIComponent(name) + '&select=images')
+        .then(function (rows) {
+          var imgs = [];
+          (rows || []).forEach(function (r) {
+            if (r && r.images && r.images.length) imgs = imgs.concat(r.images);
+          });
+          return api('/rest/v1/posts?author=eq.' + encodeURIComponent(name), { method: 'DELETE' }).then(function () {
+            return imgs;
+          });
+        })
+        .then(function (imgs) {
+          deleteStorageFiles(imgs);
+          return api('/rest/v1/users?select=avatar&nickname=eq.' + encodeURIComponent(name));
+        })
+        .then(function (urows) {
+          if (urows && urows[0] && urows[0].avatar) deleteStorageFiles([urows[0].avatar]);
           return api('/rest/v1/users?nickname=eq.' + encodeURIComponent(name), { method: 'DELETE' });
         })
         .then(function () {
           delete adminMap[name];
           delete avatarMap[name];
-          toast('账号「' + name + '」及其所有帖子已删除');
+          toast('账号「' + name + '」及其所有帖子和图片已删除');
           loadPosts(true);
           return loadAccounts();
         })
@@ -2594,7 +2608,27 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     pendingDeleteId = id;
     $('confirmModal').hidden = false;
   }
+  // 删除存储桶里的图片文件（删帖/删账号时连图清理，失败静默不影响主流程）
+  function deleteStorageFiles(urls) {
+    if (!ready() || !urls || !urls.length) return;
+    urls.forEach(function (u) {
+      if (!u || typeof u !== 'string' || u.indexOf('/' + cfg.bucket + '/') < 0) return;
+      var path = u.split('/' + cfg.bucket + '/')[1];
+      if (!path) return;
+      fetch(cfg.url.replace(/\/$/, '') + '/storage/v1/object/' + cfg.bucket + '/' + decodeURIComponent(path), {
+        method: 'DELETE',
+        headers: { 'apikey': cfg.key, 'Authorization': 'Bearer ' + cfg.key }
+      }).catch(function () {});
+    });
+  }
+
   function doDelete() {
+    if (pendingDeleteId) {
+      var _row = allPosts.filter(function (p) {
+        return String(p.id) === String(pendingDeleteId);
+      })[0];
+      if (_row && _row.images && _row.images.length) deleteStorageFiles(_row.images);
+    }
     return _doDelete.apply(this, arguments);
   }
   function _doDelete() {
@@ -3557,6 +3591,51 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     loadAccounts();
   };
   $('accClose').onclick = function () { closeModal('accountsModal'); };
+  // 清理孤儿图片：图床里有、但没有任何帖子或头像引用的文件
+  $('orphanBtn').onclick = function () {
+    if (!current || current.name !== '钱') { toast('只有「钱」能操作'); return; }
+    if (!ready()) { toast('数据库未配置'); return; }
+    $('orphanBtn').disabled = true;
+    Promise.all([
+      api('/rest/v1/posts?select=images'),
+      api('/rest/v1/users?select=avatar')
+    ]).then(function (res) {
+      var keep = {};
+      (res[0] || []).forEach(function (p) {
+        (p.images || []).forEach(function (u) {
+          if (u && typeof u === 'string' && u.indexOf('/' + cfg.bucket + '/') >= 0) keep[u.split('/' + cfg.bucket + '/')[1]] = 1;
+        });
+      });
+      (res[1] || []).forEach(function (u) {
+        if (u && u.avatar && u.avatar.indexOf('/' + cfg.bucket + '/') >= 0) keep[u.avatar.split('/' + cfg.bucket + '/')[1]] = 1;
+      });
+      return fetch(cfg.url.replace(/\/$/, '') + '/storage/v1/object/list/' + cfg.bucket + '?limit=1000', {
+        headers: { 'apikey': cfg.key, 'Authorization': 'Bearer ' + cfg.key }
+      }).then(function (r) { return r.json(); }).then(function (files) {
+        var orphans = [];
+        (Array.isArray(files) ? files : []).forEach(function (f) {
+          if (f && f.name && !keep[f.name]) orphans.push(f.name);
+        });
+        if (!orphans.length) {
+          toast('图床很干净，没有孤儿图片');
+          return null;
+        }
+        if (!window.confirm('发现 ' + orphans.length + ' 张无主图片（帖子已删但图还在），确定全部删除吗？')) return null;
+        return Promise.all(orphans.map(function (n) {
+          return fetch(cfg.url.replace(/\/$/, '') + '/storage/v1/object/' + cfg.bucket + '/' + n, {
+            method: 'DELETE',
+            headers: { 'apikey': cfg.key, 'Authorization': 'Bearer ' + cfg.key }
+          }).catch(function () {});
+        })).then(function () {
+          toast('已清理 ' + orphans.length + ' 张孤儿图片');
+        });
+      });
+    }).catch(function (e) {
+      toast('清理失败：' + ((e && e.message) || '请稍后重试'));
+    }).then(function () {
+      $('orphanBtn').disabled = false;
+    });
+  };
   $('accConfirmCancel').onclick = function () { $('accConfirmModal').hidden = true; pendingAcc = null; };
   $('accConfirmOk').onclick = doAcc;
   $('helpClose').onclick = function () {
