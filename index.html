@@ -2321,7 +2321,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     } else {
       if (name === '钱') { toast('不能删除自己的账号'); return; }
       $('accConfirmTitle').textContent = '删除账号';
-      $('accConfirmText').textContent = '确定要删除账号「' + name + '」吗？删除后无法恢复，TA 发的帖子会保留。';
+      $('accConfirmText').textContent = '确定要删除账号「' + name + '」吗？删除后无法恢复，TA 发的所有帖子也会一并删除。';
       $('accConfirmOk').textContent = '删除';
     }
     $('accConfirmModal').hidden = false;
@@ -2343,11 +2343,15 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         })
         .catch(function (e) { toast('操作失败：' + ((e && e.message) || '请稍后重试')); });
     } else {
-      api('/rest/v1/users?nickname=eq.' + encodeURIComponent(name), { method: 'DELETE' })
+      api('/rest/v1/posts?author=eq.' + encodeURIComponent(name), { method: 'DELETE' })
+        .then(function () {
+          return api('/rest/v1/users?nickname=eq.' + encodeURIComponent(name), { method: 'DELETE' });
+        })
         .then(function () {
           delete adminMap[name];
           delete avatarMap[name];
-          toast('账号「' + name + '」已删除');
+          toast('账号「' + name + '」及其所有帖子已删除');
+          loadPosts(true);
           return loadAccounts();
         })
         .catch(function (e) { toast('删除失败：' + ((e && e.message) || '请稍后重试')); });
