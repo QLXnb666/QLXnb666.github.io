@@ -2422,7 +2422,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       return String(p.id) === String(id);
     })[0];
     if (!row) return;
-    if (row.author !== current.name) {
+    if (row.author !== current.name && !isAdmin(current.name)) {
       toast('只能删除自己发的帖子');
       return;
     }
