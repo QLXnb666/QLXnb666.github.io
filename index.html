@@ -2202,7 +2202,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     btn.disabled = true;
     toast('正在压缩头像…');
     compressImage(file, 200, 0.8).then(function (small) {
-      var path = 'avatar_' + encodeURIComponent(current.name) + '_' + Date.now() + '.jpg';
+      var path = 'avatar_' + Date.now() + '_' + Math.floor(Math.random() * 1000000) + '.jpg';
       var url = cfg.url.replace(/\/$/, '') + '/storage/v1/object/' + cfg.bucket + '/' + path;
       return fetch(url, {
         method: 'POST',
