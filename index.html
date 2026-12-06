@@ -2211,6 +2211,11 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         img.onerror = function () { reject(new Error('图片解析失败')); };
         img.onload = function () {
           var w = img.width, h = img.height;
+          // 小图免压：体积小于300KB 且 尺寸不超过限制的原样上传，避免二次压缩导致看不清
+          if (file.size < 300 * 1024 && w <= maxSide && h <= maxSide) {
+            resolve(file);
+            return;
+          }
           if (w > maxSide || h > maxSide) {
             var r = Math.min(maxSide / w, maxSide / h);
             w = Math.round(w * r);
